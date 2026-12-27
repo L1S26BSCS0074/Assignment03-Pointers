@@ -1,0 +1,82 @@
+/*
+ * Name       : Muaz Ahmad
+ * Reg No     : L1S26BSCS0074
+ * Assignment : 03 - Pointers
+ * Question   : Q4 - Price Window 
+ */
+
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+int windowSum(const int* start, int len);
+const int* highest(const int* first, const int* last);
+
+int main()
+{
+    ifstream fin("prices.txt");
+    if (!fin)
+    {
+        cout << "prices.txt not found!" << endl;
+        return 0;
+    }
+    int w = 0;
+    if (!(fin >> w) || w <= 0)
+    {
+        cout << "Invalid window size!" << endl;
+        return 0;
+    }
+    int prices[60];
+    int n = 0;
+    while (n < 60 && fin >> *(prices + n))
+        n++;
+    fin.close();
+    if (n < w)
+    {
+        cout << "Not enough prices!" << endl;
+        return 0;
+    }
+    ofstream fout("windows.txt");
+    int bestTotal = 0;
+    int bestStart = 0;
+    for (int k = 0; k <= n - w; k++)
+    {
+        int total = windowSum(prices + k, w);
+        fout << "Days " << k + 1 << "-" << k + w << ": " << total << endl;
+
+        if (k == 0 || total > bestTotal)
+        {
+            bestTotal = total;
+            bestStart = k;
+        }
+    }
+    fout.close();
+    const int* top = highest(prices, prices + n - 1);
+    cout << "Days read: " << n << endl;
+    cout << "Window size: " << w << endl;
+    cout << "Best window: days " << bestStart + 1 << "-" << bestStart + w
+        << ", total " << bestTotal << endl;
+    cout << "Average in best window: " << static_cast<double>(bestTotal) / w << endl;
+    cout << "Highest price: " << *top << " on day " << (top - prices) + 1 << endl;
+
+    return 0;
+}
+// moving pointer, no [ ]
+int windowSum(const int* start, int len)
+{
+    int sum = 0;
+    for (const int* p = start; p < start + len; p++)
+        sum += *p;
+    return sum;
+}
+// first..last inclusive, no [ ]
+const int* highest(const int* first, const int* last)
+{
+    const int* best = first;
+    for (const int* p = first + 1; p <= last; p++)
+    {
+        if (*p > *best)
+            best = p;
+    }
+    return best;
+}
